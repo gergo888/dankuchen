@@ -21,6 +21,20 @@ const tel = nemzetkoziTelefon();
     <div class="tarolo fej">
       <h1>Kapcsolat</h1>
       <p class="bevezeto">Kérdésed van, vagy szeretnéd élőben megnézni a konyhákat? Keress minket bizalommal.</p>
+      {/* Az ünnep után magától eltűnik, utána ez a rész, a szkript és a .kozlemeny stílus törölhető. */}
+      <div class="kozlemeny" id="unnepi-zarva" data-eddig="2027-01-04T00:00:00+01:00">
+        <h2>Ünnepi zárva tartás</h2>
+        <p>
+          Bemutatótermünk az ünnepi időszakban, <strong>december 21-től január 3-ig zárva tart</strong>. Január 4-én,
+          hétfőn 8 órától a megszokott nyitvatartással várunk.
+        </p>
+      </div>
+      <script is:inline>
+        (function () {
+          var e = document.getElementById('unnepi-zarva');
+          if (Date.now() >= Date.parse(e.dataset.eddig)) e.remove();
+        })();
+      </script>
     </div>
   </section>
 
@@ -79,6 +93,17 @@ const tel = nemzetkoziTelefon();
     flex-direction: column;
     gap: 20px;
     padding-block: 96px 72px;
+  }
+  .kozlemeny {
+    max-width: 42rem;
+    padding: 20px 24px;
+    background: var(--feher);
+    border-left: 4px solid var(--tamarillo);
+    font-size: 1.125rem;
+  }
+  .kozlemeny h2 {
+    margin-bottom: 8px;
+    font-size: 1.5rem;
   }
   .adatok {
     display: flex;
