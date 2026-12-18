@@ -24,10 +24,8 @@ const tel = nemzetkoziTelefon();
       {/* Az ünnep után magától eltűnik, utána ez a rész, a szkript és a .kozlemeny stílus törölhető. */}
       <div class="kozlemeny" id="unnepi-zarva" data-eddig="2027-01-04T00:00:00+01:00">
         <h2>Ünnepi zárva tartás</h2>
-        <p>
-          Bemutatótermünk az ünnepi időszakban, <strong>december 21-től január 3-ig zárva tart</strong>. Január 4-én,
-          hétfőn 8 órától a megszokott nyitvatartással várunk.
-        </p>
+        <p>Bemutatótermünk az ünnepi időszakban, <strong>december 21-től január 3-ig zárva tart</strong>.</p>
+        <p>Január 4-én, hétfőn 8 órától a megszokott nyitvatartással várunk.</p>
       </div>
       <script is:inline>
         (function () {
@@ -95,7 +93,7 @@ const tel = nemzetkoziTelefon();
     padding-block: 96px 72px;
   }
   .kozlemeny {
-    max-width: 42rem;
+    align-self: flex-start;
     padding: 20px 24px;
     background: var(--feher);
     border-left: 4px solid var(--tamarillo);
