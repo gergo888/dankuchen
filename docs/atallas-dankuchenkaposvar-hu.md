@@ -1,6 +1,6 @@
 # Átállás saját domainre: dankuchenkaposvar.hu
 
-> **Állapot (2026-11-05): végrehajtva, az oldal nyilvános a `https://dankuchenkaposvar.hu` címen, a jelszóvédelem le van véve.** A végleges beállítás a `deploy/apache-dankuchen.conf` fájlban van. Az 5. fejezet pontjai közül a phpMyAdmin tiltása kész, a többi még nyitott.
+> **Állapot (2026-11-05): végrehajtva, az oldal nyilvános a `https://dankuchenkaposvar.hu` címen, a jelszóvédelem le van véve.** Ez a leírás az akkori, Apache-os szerverről szól. 2026 decembere óta új szerver fut nginx-szel, az érvényes beállítás a `deploy/nginx-dankuchen.conf` fájlban van. Az 5. fejezet pontjai közül a phpMyAdmin tiltása kész, a többi még nyitott.
 
 ## Kontextus
 

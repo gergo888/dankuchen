@@ -19,9 +19,9 @@ A fejlesztői szerverek csak helyben figyelnek (127.0.0.1). Az éles foglalási 
 
 ### Fejlesztés a VPS-en
 
-> **Szünetel (2026-11-18):** a VPS processzora nem tudja futtatni a képfeldolgozó `sharp` csomagot, ezért ott nem készül el a frontend buildje, és a fejlesztői szerveren sem jelennek meg a feldolgozott képek. Addig a fejlesztés és a frontend telepítése a saját gépről megy. Az állapot és az újrapróbálás lépései: [docs/vps-koltoztetes.md](docs/vps-koltoztetes.md).
+> **Szünetel (2026-11-18):** a VPS processzora nem tudja futtatni a képfeldolgozó `sharp` csomagot, ezért ott nem készül el a frontend buildje, és a fejlesztői szerveren sem jelennek meg a feldolgozott képek. Addig a fejlesztés és a frontend telepítése a saját gépről megy. 2026 decemberében új szerver váltotta a régit. Ennek a processzora már tudja az SSE4-et és a POPCNT-et, így az akadály valószínűleg megszűnt, de a build ott még nincs kipróbálva, és a klónt is újra létre kell hozni. Az állapot és az újrapróbálás lépései: [docs/vps-koltoztetes.md](docs/vps-koltoztetes.md).
 
-A repó a szerveren is megvan: `/home/ubuntu/dankuchen`, az `ubuntu` felhasználóé. Ott ugyanúgy `npm run dev` indítja a két fejlesztői szervert (érdemes `tmux`-ban, hogy a kapcsolat bontása után is fusson), a saját gépről pedig SSH-alagúton érhetők el:
+A repó helye a szerveren a `/home/ubuntu/dankuchen`, az `ubuntu` felhasználóé. Ott ugyanúgy `npm run dev` indítja a két fejlesztői szervert (érdemes `tmux`-ban, hogy a kapcsolat bontása után is fusson), a saját gépről pedig SSH-alagúton érhetők el:
 
 ```sh
 ssh -p 2222 -N -L 4321:127.0.0.1:4321 -L 4322:127.0.0.1:4322 ubuntu@fabutorwebaruhaz.hu
@@ -56,7 +56,7 @@ Amíg az alagút él, a saját gépen a http://localhost:4321 az oldal, a http:/
 | `/idopontfoglalas/` | `frontend/src/pages/idopontfoglalas.astro` – Látványtervezés foglalás |
 | `/koszonjuk/` | sikeres foglalás után |
 | `/adatkezeles/` | adatkezelési tájékoztató (`frontend/src/content/szovegek/adatkezeles.md`) |
-| nem létező cím | `frontend/src/pages/404.astro` – saját hibaoldal (az Apache `ErrorDocument` sora irányítja ide) |
+| nem létező cím | `frontend/src/pages/404.astro` – saját hibaoldal (az nginx `error_page` sora irányítja ide) |
 | `/robots.txt`, `/llms.txt` | `frontend/src/pages/robots.txt.ts`, `frontend/src/pages/llms.txt.ts` – lásd: Keresők és AI |
 | `/sitemap-index.xml` | a build készíti (`@astrojs/sitemap`) |
 | `/api/szabad-idopontok` | `backend/src/api.ts` – szabad órák |
@@ -67,8 +67,8 @@ Amíg az alagút él, a saját gépen a http://localhost:4321 az oldal, a http:/
 
 A projekt két külön alkalmazásból áll, saját `package.json`-nal:
 
-- **`frontend/`:** tisztán statikus Astro-oldal. A build HTML-, CSS-, JS- és képfájlokat állít elő, ezeket az Apache szolgálja ki.
-- **`backend/`:** a foglalási API és az admin felület, egy kis Node-szerver külső keretrendszer nélkül. Az Apache a `/api` és az `/admin` útvonalon éri el, kívülről közvetlenül nem elérhető. Nincs buildje, a Node közvetlenül futtatja a TypeScript-fájlokat.
+- **`frontend/`:** tisztán statikus Astro-oldal. A build HTML-, CSS-, JS- és képfájlokat állít elő, ezeket az nginx szolgálja ki.
+- **`backend/`:** a foglalási API és az admin felület, egy kis Node-szerver külső keretrendszer nélkül. Az nginx a `/api` és az `/admin` útvonalon éri el, kívülről közvetlenül nem elérhető. Nincs buildje, a Node közvetlenül futtatja a TypeScript-fájlokat.
 
 Ami mindkettőnek kell, a `shared/` mappában van.
 
@@ -76,7 +76,7 @@ Ami mindkettőnek kell, a `shared/` mappában van.
 Böngésző
    │
    ▼
-Apache (443-as port, dankuchenkaposvar.hu)
+nginx (443-as port, dankuchenkaposvar.hu)
    ├─ /...        → /var/www/dankuchen      statikus oldalak (frontend)
    ├─ /api/...    → Node, 127.0.0.1:4330    szabad órák, foglalás (backend)
    └─ /admin/...  → Node, 127.0.0.1:4330    admin felület, belépéssel (backend)
@@ -84,7 +84,7 @@ Apache (443-as port, dankuchenkaposvar.hu)
                        └─ SMTP              mail.fws.hu:587 (e-mailek)
 ```
 
-Az oldal a `dankuchenkaposvar.hu` domain gyökerében fut, saját virtual hostban (`deploy/apache-dankuchen.conf`), a webáruházzal közös szerveren. A korábbi `fabutorwebaruhaz.hu/dankuchen` cím ide irányít. A frontend belső linkjei a `url()` segédfüggvénnyel (`frontend/src/utils/url.ts`) készülnek, így a build a `BASE_PATH` változóval alkönyvtárba is készíthető. A backend az útvonal végét nézi, ezért ez nem érinti. A `/_astro/` fájlok nevében hash van, ezért a böngésző egy évig tárolhatja őket, a HTML-t viszont mindig ellenőrzi. Fejlesztéskor az Astro dev szervere továbbítja az `/api` és az `/admin` kéréseket a backendnek (`frontend/astro.config.mjs`).
+Az oldal a `dankuchenkaposvar.hu` domain gyökerében fut, saját nginx-beállítással (`deploy/nginx-dankuchen.conf`), a webáruházzal közös szerveren. A korábbi `fabutorwebaruhaz.hu/dankuchen` cím a 2026. decemberi szervercsere óta nem irányít ide. A frontend belső linkjei a `url()` segédfüggvénnyel (`frontend/src/utils/url.ts`) készülnek, így a build a `BASE_PATH` változóval alkönyvtárba is készíthető. A backend az útvonal végét nézi, ezért ez nem érinti. A `/_astro/` fájlok nevében hash van, ezért a böngésző egy évig tárolhatja őket, a HTML-t viszont mindig ellenőrzi. Fejlesztéskor az Astro dev szervere továbbítja az `/api` és az `/admin` kéréseket a backendnek (`frontend/astro.config.mjs`).
 
 ### Könyvtárak
 
@@ -322,13 +322,13 @@ A `deploy/` mappa többi fájlja egyszeri szerverbeállításhoz kell, a `telepi
 |---|---|---|
 | `deploy/dankuchen.service` | `/etc/systemd/system/` | futtatja a Node-ot |
 | `deploy/dankuchen-mentes.service`, `.timer` | `/etc/systemd/system/` | napi adatbázis-mentés 3:30-kor (a szerver UTC szerint) |
-| `deploy/apache-dankuchen.conf` | `/etc/apache2/sites-available/zz-dankuchenkaposvar.hu.conf` | a domain virtual hostja: kiszolgálja az oldalt, és továbbítja az API- és admin-kéréseket a Node-nak |
+| `deploy/nginx-dankuchen.conf` | `/etc/nginx/sites-available/dankuchen.conf` | a domain webszerver-beállítása: kiszolgálja az oldalt, és továbbítja az API- és admin-kéréseket a Node-nak |
 
 ### Szolgáltatások a szerveren
 
 | Szolgáltatás | Szerepe | Ha leáll |
 |---|---|---|
-| `apache2` | Kiszolgálja az oldalt, és továbbítja az API-kéréseket | Az oldal és a webáruház sem érhető el |
+| `nginx` | Kiszolgálja az oldalt, és továbbítja az API-kéréseket | Az oldal és a webáruház sem érhető el |
 | `dankuchen` | Node-folyamat a `127.0.0.1:4330` címen, a foglalási API és az admin felület | Az oldal működik, de nem lehet foglalni: hibaüzenet és telefonszám jelenik meg. Az admin sem érhető el |
 | `dankuchen-mentes.timer` | Elindítja a napi mentést | Minden működik, de nem készül új mentés |
 
@@ -377,11 +377,13 @@ Friss adatokhoz újra kell futtatni a szkriptet, utána a DBeaverben a kapcsolat
 | SMTP-jelszó, adatbázis helye | `/etc/dankuchen/dankuchen.env`, a szerveren | `systemctl restart dankuchen` |
 | Az admin felhasználóneve és jelszava | `node /opt/dankuchen/backend/admin-jelszo.ts`, a szerveren | a szkript újraindítja a szolgáltatást |
 | Port, futtatás módja | `/etc/systemd/system/dankuchen.service`, a szerveren | `systemctl daemon-reload && systemctl restart dankuchen` |
-| API továbbítása, a domain beállításai | `/etc/apache2/sites-available/zz-dankuchenkaposvar.hu.conf`, a szerveren | `apache2ctl configtest && systemctl reload apache2` |
+| API továbbítása, a domain beállításai | `/etc/nginx/sites-available/dankuchen.conf`, a szerveren | `nginx -t && systemctl reload nginx` |
 
 A `foglalas.json` a szerveren is megvan (`/opt/dankuchen/backend/foglalas.json`), sürgős esetben ott is átírható, és a `systemctl restart dankuchen` után érvényes. Ilyenkor nem fut le a teszt, így hibás JSON-nal a szolgáltatás nem indul el (`journalctl -u dankuchen` mutatja az okot), a következő telepítés pedig felülírja, ezért a változást a repóba is be kell vezetni.
 
-A port módosításához a `dankuchen.service` mellett az Apache-szabályokat (`/api/` és `/admin/`) és a `deploy/telepit.sh` `ELES_PORT` változóját is át kell írni. A 4321 és a 4322 a fejlesztői szervereké, élesen ne ezek legyenek.
+Az nginx-beállítás három helyen van meg: a szerveren, ebben a repóban (`deploy/nginx-dankuchen.conf`) és a webáruház szerverbeállításai között. Az utóbbiból induló frissítés felülírja az éles fájlt, ezért a változást mindhárom helyen át kell vezetni. Az oldal naplói: `/var/log/nginx/dankuchen.access.log` és `dankuchen.error.log`.
+
+A port módosításához a `dankuchen.service` mellett az nginx-szabályokat (`/api/` és `/admin/`) és a `deploy/telepit.sh` `ELES_PORT` változóját is át kell írni. A 4321 és a 4322 a fejlesztői szervereké, élesen ne ezek legyenek.
 
 ### Egyszeri szerverbeállítás
 
@@ -404,14 +406,15 @@ systemctl daemon-reload
 systemctl enable dankuchen dankuchen-mentes.timer
 systemctl start dankuchen-mentes.timer
 
-# Apache: a tanúsítvány kéréséhez a 80-as virtual hostnak már élnie kell, a 443-as rész pedig csak a tanúsítvánnyal tölthető be.
-# Előbb a deploy/apache-dankuchen.conf 80-as blokkját kell a /etc/apache2/sites-available/zz-dankuchenkaposvar.hu.conf fájlba írni
-a2enmod proxy_http headers alias
-a2ensite zz-dankuchenkaposvar.hu
-apache2ctl configtest && systemctl reload apache2
-certbot certonly --apache -d dankuchenkaposvar.hu -d www.dankuchenkaposvar.hu --deploy-hook "systemctl reload apache2"
+# nginx: a deploy/nginx-dankuchen.conf a szerver közös fájljaira épül (a fájl eleje sorolja fel őket), ezeknek előbb a helyükön kell lenniük.
+# A tanúsítvány kéréséhez a 80-as résznek már élnie kell, a 443-as rész pedig csak a tanúsítvánnyal tölthető be.
+# Ezért a /etc/nginx/sites-available/dankuchen.conf fájlba előbb csak az első (80-as) server blokk kerül
+mkdir -p /var/www/letsencrypt
+ln -s /etc/nginx/sites-available/dankuchen.conf /etc/nginx/sites-enabled/dankuchen.conf
+nginx -t && systemctl reload nginx
+certbot certonly --webroot -w /var/www/letsencrypt -d dankuchenkaposvar.hu -d www.dankuchenkaposvar.hu --deploy-hook "systemctl reload nginx"
 # Utána a fájl teljes tartalma kerül a helyére
-apache2ctl configtest && systemctl reload apache2
+nginx -t && systemctl reload nginx
 
 # Az admin felület belépése (az első telepítés után)
 node /opt/dankuchen/backend/admin-jelszo.ts

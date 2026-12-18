@@ -18,7 +18,7 @@ SZERVER=root@fabutorwebaruhaz.hu
 SSH_OPCIOK='ssh -p 2222 -o BatchMode=yes'
 WEBROOT=/var/www/dankuchen
 APP=/opt/dankuchen
-# Az éles foglalási API portja (deploy/dankuchen.service, deploy/apache-dankuchen.conf). A 4322 a fejlesztésé.
+# Az éles foglalási API portja (deploy/dankuchen.service, deploy/nginx-dankuchen.conf). A 4322 a fejlesztésé.
 ELES_PORT=4330
 
 # A szolgáltatás fájlja csak a szerveren létezik: ott helyben telepít.

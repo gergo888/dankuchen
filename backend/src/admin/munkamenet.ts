@@ -72,7 +72,8 @@ export function sutiOlvasasa(req: IncomingMessage) {
   return null;
 }
 
-// Az űrlap csak a saját oldalunkról jöhet. Az Apache mögött az eredeti domain az X-Forwarded-Host fejlécben van.
+// Az űrlap csak a saját oldalunkról jöhet. Az nginx az eredeti domaint a Host fejlécben
+// adja tovább. Ha egy proxy a Hostot átírja (ilyen az Apache), akkor az X-Forwarded-Host tartalmazza.
 export function azonosEredet(req: IncomingMessage) {
   const eredet = req.headers.origin;
   if (!eredet || eredet === 'null') return false;

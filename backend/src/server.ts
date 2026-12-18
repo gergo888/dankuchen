@@ -43,7 +43,7 @@ async function kerestKezel(req: IncomingMessage): Promise<ApiValasz> {
     if (req.method !== 'POST') return { status: 405, tartalom: { hiba: 'metodus' } };
     const torzs = await torzsBeolvasasa(req);
     if (torzs === null) return { status: 413, tartalom: { hiba: 'tul-nagy' } };
-    // Az Apache az X-Forwarded-For végére írja a valódi címet.
+    // Az nginx az X-Forwarded-For végére írja a valódi címet.
     const ip = req.headers['x-forwarded-for']?.toString().split(',').pop()?.trim() || req.socket.remoteAddress || 'ismeretlen';
     return foglalasBekuldese(jsonBeolvasasa(torzs), ip);
   }

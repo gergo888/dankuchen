@@ -1,6 +1,8 @@
 # A fejlesztés költöztetése a VPS-re
 
 > **Állapot (2026-11-18): szünetel.** A repó egyelőre a saját gépen marad, ott folyik a fejlesztés, és a frontend telepítése is onnan indul. A költöztetés előkészítése kész, egy dolog akadályozza: a VPS processzora nem tudja futtatni a képfeldolgozó `sharp` csomagot, ezért ott nem készül el a frontend buildje. Ha a szolgáltató modernebb processzortípust ad a gépnek, a 4. fejezet szerint újra lehet próbálni.
+>
+> **Frissítés (2026-12-18):** 2026 decemberében új szerver váltotta a régit. Ennek a processzora már tudja az SSE4-et és a POPCNT-et, így az akadály valószínűleg megszűnt, de a build ott még nincs kipróbálva, és a klónt is újra létre kell hozni. Az alábbi leírás a régi szerverről szól.
 
 ## Kontextus
 
@@ -10,7 +12,7 @@ A cél: a repó a VPS-en legyen (`fabutorwebaruhaz.hu`, 2222-es SSH-port), ott f
 
 | Mi | Állapot |
 |---|---|
-| Az éles backend portja | **4330**, a 4322 helyett (`deploy/dankuchen.service`, `deploy/apache-dankuchen.conf`). A 4321 és a 4322 a fejlesztői szervereké, így a fejlesztői Astro proxyja véletlenül sem érheti el az éles backendet. |
+| Az éles backend portja | **4330**, a 4322 helyett (`deploy/dankuchen.service`, `deploy/nginx-dankuchen.conf`). A 4321 és a 4322 a fejlesztői szervereké, így a fejlesztői Astro proxyja véletlenül sem érheti el az éles backendet. |
 | `deploy/telepit.sh` | Két módban fut. Ha létezik a `/etc/systemd/system/dankuchen.service`, helyben telepít, `sudo`-val, mert az `ubuntu` felhasználó jelszó nélkül sudo-zhat. Máshol SSH-n át telepít, mint eddig. Induláskor kiírja a módot. |
 | `frontend/astro.config.mjs` | A fejlesztői szerver rögzítetten a `127.0.0.1:4321` címen figyel. A VPS-en a `localhost` az IPv6-os `::1`-re oldódik fel, és akkor az alagút nem érné el. |
 | README | „Fejlesztés a VPS-en” szakasz: az alagút parancsa és `~/.ssh/config` minta. |
